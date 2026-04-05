@@ -1,0 +1,29 @@
+# Environnement virtuel
+env/
+venv/
+
+# Fichiers Python
+*.pyc
+__pycache__/
+*.egg-info/
+.Python
+
+# Base de données
+*.sqlite3
+db.sqlite3
+
+# Médias
+media/
+
+# Fichiers systèmes
+.DS_Store
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+
+# Cache
+.pytest_cache/
+.coverage
