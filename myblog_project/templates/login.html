@@ -1,0 +1,52 @@
+{% load static tailwind_tags %}
+<!DOCTYPE html>
+<html>
+<head>
+    {% tailwind_css %}
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Se connecter - Mon Blog</title>
+  
+  
+</head>
+<body class="bg-gray-100 font-sans flex flex-col min-h-screen">
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="flex-1 flex items-center justify-center py-12 px-4">
+        <div class="w-full max-w-md bg-white rounded-lg shadow-lg p-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Se connecter</h1>
+            <p class="text-gray-600 mb-6">Entrez vos identifiants</p>
+
+  
+
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+
+                <div>
+                    <label for="{{ form.username.id_for_label }}" class="block text-gray-700 font-semibold mb-2">
+                        Nom d'utilisateur
+                    </label>
+                    {{ form.username }}
+                </div>
+
+                <div>
+                    <label for="{{ form.password.id_for_label }}" class="block text-gray-700 font-semibold mb-2">
+                        Mot de passe
+                    </label>
+                    {{ form.password }}
+                </div>
+
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition-colors mt-6">
+                    Se connecter
+                </button>
+            </form>
+
+            <p class="text-center text-gray-600 mt-6">
+                Vous n'avez pas de compte ? 
+                <a href="{% url 'register' %}" class="text-blue-600 hover:text-blue-700 font-semibold">S'inscrire</a>
+            </p>
+        </div>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,167 @@
+{% load static tailwind_tags %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    {% tailwind_css %}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% if query %}Résultats pour "{{ query }}" - {% endif %}Mon Blog</title>
+</head>
+<body class="bg-gray-100 font-sans flex flex-col min-h-screen">
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="bg-white border-b border-gray-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+
+      <!-- Logo -->
+      <div class="flex items-center gap-2">
+        <div class="flex flex-col gap-0.5">
+          <span class="block w-6 h-1 bg-blue-600 rounded"></span>
+          <span class="block w-6 h-1 bg-blue-600 rounded"></span>
+          <span class="block w-4 h-1 bg-blue-600 rounded"></span>
+        </div>
+        <span class="text-blue-600 font-bold text-lg tracking-wide uppercase">Mon Blog</span>
+      </div>
+
+      <!-- Navigation Links -->
+      <ul class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
+        <li><a href="{% url 'home' %}" class="hover:text-blue-600 transition-colors">Accueil</a></li>
+        <li><a href="#" class="hover:text-blue-600 transition-colors">Articles</a></li>
+        <li><a href="#" class="hover:text-blue-600 transition-colors">Catégories</a></li>
+        <li><a href="#" class="hover:text-blue-600 transition-colors">À Propos</a></li>
+        <li><a href="#" class="hover:text-blue-600 transition-colors">Contact</a></li>
+      </ul>
+
+      <!-- Auth Buttons -->
+      <div class="flex items-center gap-2">
+        {% if user.is_authenticated %}
+          <a href="{% url 'profil' %}" class="bg-blue-800 hover:bg-blue-700 text-white text-sm font-medium px-3 py-2 rounded transition-colors">Profil</a>
+          <a href="{% url 'logout' %}" class="bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-3 py-2 rounded transition-colors">Déconnexion</a>
+        {% else %}
+          <a href="{% url 'login' %}" class="bg-blue-800 hover:bg-blue-900 text-white text-sm font-medium px-3 py-2 rounded transition-colors">Se connecter</a>
+          <a href="{% url 'register' %}" class="bg-blue-800 hover:bg-blue-900 text-white text-sm font-medium px-3 py-2 rounded transition-colors">S'inscrire</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="flex-1">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div class="bg-white rounded-lg shadow-sm p-6">
+
+        <!-- Header: Titre + Recherche -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-gray-800">
+              {% if query %}
+                Résultats de recherche pour "<span class="text-blue-600">{{ query }}</span>"
+              {% else %}
+                Rechercher un article
+              {% endif %}
+            </h2>
+            <div class="h-0.5 w-full bg-gray-200 mt-2"></div>
+          </div>
+          
+          <!-- Formulaire de recherche -->
+          <form method="get" action="{% url 'search' %}" class="flex items-center border border-gray-300 rounded overflow-hidden">
+            <input
+              type="text"
+              name="q"
+              value="{{ query }}"
+              placeholder="Rechercher un article..."
+              class="px-4 py-2 text-sm text-gray-600 outline-none w-64 placeholder-gray-400"
+            />
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 text-white transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+
+        {% if query %}
+          <!-- Nombre de résultats -->
+          <div class="mb-6">
+            <p class="text-sm text-gray-600">
+              {% if count == 0 %}
+                <span class="text-red-500">Aucun article trouvé</span> pour votre recherche.
+              {% elif count == 1 %}
+                <span class="text-green-600 font-semibold">1 article trouvé</span>
+              {% else %}
+                <span class="text-green-600 font-semibold">{{ count }} articles trouvés</span>
+              {% endif %}
+            </p>
+          </div>
+
+          <!-- Résultats de recherche -->
+          {% if results %}
+            <div class="space-y-4">
+              {% for article in results %}
+                <div class="flex flex-col sm:flex-row gap-4 p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow">
+                  {% if article.image %}
+                    <img src="{{ article.image.url }}" alt="{{ article.title }}" class="w-full sm:w-32 h-32 object-cover rounded-lg flex-shrink-0"/>
+                  {% else %}
+                    <div class="w-full sm:w-32 h-32 bg-gray-300 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <span class="text-gray-500 text-sm">Image</span>
+                    </div>
+                  {% endif %}
+                  
+                  <div class="flex-1 min-w-0">
+                    <h3 class="text-lg font-semibold text-blue-700 hover:underline mb-2">
+                      <a href="{% url 'post_list' article.slug %}">{{ article.title }}</a>
+                    </h3>
+                    <p class="text-sm text-gray-500 mb-2">
+                      Par <span class="font-medium text-gray-700">{{ article.author }}</span> · 
+                      {{ article.published_date|date:"d M Y" }}
+                    </p>
+                    <p class="text-gray-600 text-sm line-clamp-3">{{ article.content|truncatewords:30 }}</p>
+                    <div class="mt-3">
+                      <a href="{% url 'post_list' article.slug %}" class="inline-block bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-4 py-2 rounded transition-colors">
+                        Lire l'article
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <!-- Aucun résultat -->
+            <div class="text-center py-12">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto text-gray-300 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <h3 class="text-xl font-semibold text-gray-600 mb-2">Aucun article trouvé</h3>
+              <p class="text-gray-500 mb-4">Essayez avec d'autres mots-clés</p>
+              <a href="{% url 'home' %}" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2 rounded transition-colors">
+                Retour à l'accueil
+              </a>
+            </div>
+          {% endif %}
+        {% else %}
+          <!-- Aucune recherche effectuée -->
+          <div class="text-center py-12">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto text-gray-300 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <h3 class="text-xl font-semibold text-gray-600 mb-2">Recherche d'articles</h3>
+            <p class="text-gray-500 mb-4">Entrez un mot-clé pour trouver des articles</p>
+          </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="bg-white border-t border-gray-200 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="text-blue-600 font-bold text-sm tracking-wide uppercase">Mon Blog</span>
+      </div>
+      <p class="text-xs text-gray-400">&copy; 2024 Mon Blog. Tous droits réservés.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

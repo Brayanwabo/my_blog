@@ -1,0 +1,88 @@
+{% load static tailwind_tags %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    {% tailwind_css %}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Supprimer un article</title>
+</head>
+<body class="bg-gray-100 font-sans flex flex-col min-h-screen">
+
+  <div class="max-w-full space-y-4">
+      <!-- ===== NAVBAR ===== -->
+  <nav class="bg-white border-b border-gray-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+
+      <!-- Logo -->
+      <div class="flex items-center gap-2">
+        <div class="flex flex-col gap-0.5">
+          <span class="block w-6 h-1 bg-blue-600 rounded"></span>
+          <span class="block w-6 h-1 bg-blue-600 rounded"></span>
+          <span class="block w-4 h-1 bg-blue-600 rounded"></span>
+        </div>
+        <span class="text-blue-600 font-bold text-4lg tracking-wide uppercase">Mon Blog</span>
+      </div>
+
+      <!-- Navigation Links -->
+      <ul class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
+        <li>
+          <a href="{% url 'home' %}" class="hover:text-blue-600 transition-colors">Accueil</a>
+        </li>
+        <li><a href="#" class="hover:text-blue-600 transition-colors">Articles</a></li>
+        <li><a href="#" class="hover:text-blue-600 transition-colors">Catégories</a></li>
+        <li><a href="#" class="hover:text-blue-600 transition-colors">À Propos</a></li>
+        <li><a href="#" class="hover:text-blue-600 transition-colors">Contact</a></li>
+      </ul>
+
+      <!-- Auth Buttons -->
+      <div class="flex items-center gap-3">
+          {% if user.is_authenticated %}
+                 <a href="{% url 'profil' %}" class="bg-blue-800 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded transition-colors">Profil</a>
+            <a href="{% url 'logout' %}" class="bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-4 py-2 rounded transition-colors">Déconnexion</a>
+          {% else %}
+            <a href="{% url 'login' %}" class="bg-blue-800 hover:bg-blue-900 text-white text-sm font-medium px-4 py-2 rounded transition-colors">Se connecter</a>
+            <a href="{% url 'register' %}" class="bg-blue-800 hover:bg-blue-900 text-white text-sm font-medium px-4 py-2 rounded transition-colors">S'inscrire</a>
+          {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="max-w-2xl mx-auto py-8">
+    <div class="bg-white rounded-2xl shadow-sm p-8">
+      <div class="flex items-center gap-4 mb-6">
+        <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+          <span class="text-2xl">⚠️</span>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-800">Supprimer l'article</h1>
+      </div>
+
+      <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+        <p class="text-red-800">
+          <strong>Attention :</strong> Vous êtes sur le point de supprimer l'article "<strong>{{ article.title }}</strong>". Cette action est irréversible.
+        </p>
+      </div>
+
+      <div class="bg-gray-50 rounded-lg p-4 mb-8">
+        <h3 class="font-semibold text-gray-800 mb-2">Détails de l'article :</h3>
+        <p><strong>Titre :</strong> {{ article.title }}</p>
+        <p><strong>Date :</strong> {{ article.published_date|date:"d M Y" }}</p>
+        <p><strong>Nombre de commentaires :</strong> {{ article.comments.count }}</p>
+      </div>
+
+      <form method="post" class="flex gap-3">
+        {% csrf_token %}
+        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-semibold px-6 py-2 rounded-lg transition">
+          Confirmer la suppression
+        </button>
+        <a href="{% url 'profil' %}" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold px-6 py-2 rounded-lg transition">
+          Annuler
+        </a>
+      </form>
+    </div>
+  </div>
+  </div>
+
+</body>
+</html>

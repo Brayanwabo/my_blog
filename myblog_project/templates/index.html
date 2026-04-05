@@ -1,0 +1,259 @@
+{% load static tailwind_tags %}
+<!DOCTYPE html>
+<html>
+<head>
+    {% tailwind_css %}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mon Blog</title>
+</head>
+<body class="bg-gray-100 font-sans flex flex-col min-h-screen">
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="bg-white border-b border-gray-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+
+      <!-- Logo -->
+      <div class="flex items-center gap-2">
+        <div class="flex flex-col gap-0.5">
+          <span class="block w-6 h-1 bg-blue-600 rounded"></span>
+          <span class="block w-6 h-1 bg-blue-600 rounded"></span>
+          <span class="block w-4 h-1 bg-blue-600 rounded"></span>
+        </div>
+        <span class="text-blue-600 font-bold text-4lg tracking-wide uppercase">Mon Blog</span>
+      </div>
+
+      <!-- Navigation Links -->
+      <ul class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
+        <li>
+          <a href="#" class="relative text-gray-800 font-semibold pb-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-blue-600">
+            Accueil
+          </a>
+        </li>
+        <li><a href="#" class="hover:text-blue-600 transition-colors">Articles</a></li>
+        <li><a href="#" class="hover:text-blue-600 transition-colors">Catégories</a></li>
+        <li><a href="#" class="hover:text-blue-600 transition-colors">À Propos</a></li>
+        <li><a href="#" class="hover:text-blue-600 transition-colors">Contact</a></li>
+      </ul>
+
+      <!-- Auth Buttons -->
+      <div class="flex items-center gap-3">
+          {% if user.is_authenticated %}
+                 <a href="{% url 'profil' %}" class="bg-blue-800 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded transition-colors">Profil</a>
+            <a href="{% url 'logout' %}" class="bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-4 py-2 rounded transition-colors">Déconnexion</a>
+          {% else %}
+            <a href="{% url 'login' %}" class="bg-blue-800 hover:bg-blue-900 text-white text-sm font-medium px-4 py-2 rounded transition-colors">Se connecter</a>
+            <a href="{% url 'register' %}" class="bg-blue-800 hover:bg-blue-900 text-white text-sm font-medium px-4 py-2 rounded transition-colors">S'inscrire</a>
+          {% endif %}
+      </div>
+    </div>
+  </nav>
+  <div>
+     {% if user.is_authenticated %}
+     <div class="flex items-center justify-between max-w-7xl mx-auto px-10 ">
+        <h1 class="text-3xl font-bold text-gray-800  mt-3 ">Welcome, <span class="text-blue-600">{{ user.username }}!</span></h1>
+        <a href="{% url 'ajouter_article' %}" class="bg-green-600 hover:bg-green-700 text-white text-sm font-medium px-4 py-2 rounded transition-colors mt-4">Ajouter un article</a>
+      
+     </div>
+   
+   {% endif %}
+  </div>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="flex-1">
+    <div class="max-w-7xl mx-auto px-6 py-8">
+      <div class="bg-white rounded-lg shadow-sm p-6">
+
+        <!-- Header: Titre + Recherche -->
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h2 class="text-xl font-bold text-gray-800">Derniers Articles</h2>
+            <div class="h-0.5 w-full bg-gray-200 mt-2"></div>
+          </div>
+          
+          <form method="get" action="{% url 'search' %}" class="flex items-center border border-gray-300 rounded overflow-hidden">
+            <input
+              type="text"
+              name="q"
+              placeholder="Rechercher..."
+              class="px-4 py-2 text-sm text-gray-600 outline-none w-56 placeholder-gray-400"
+            />
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 px-3 py-2 text-white transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- Layout Principal: Article Vedette + Sidebar -->
+        {% if featured_article %}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          <!-- Article Vedette (Gauche - 2/3) -->
+          <div class="lg:col-span-2">
+            <div class="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-200">
+              <div class="relative">
+                <img src="{{ featured_article.image.url }}" alt="{{ featured_article.title }}" class="w-full h-80 lg:h-96 object-cover"/>
+                {% if featured_article.is_new %}
+                <div class="absolute top-4 left-4">
+                  <span class="bg-red-500 text-white text-xs px-3 py-1 rounded-full font-bold">NEW</span>
+                </div>
+                {% endif %}
+              </div>
+              <div class="p-6">
+                <h3 class="text-2xl font-bold text-gray-900 mb-2 hover:text-blue-600 transition-colors">
+                  <a href="{% url 'post_list' slug=featured_article.slug %}">{{ featured_article.title }}</a>
+                </h3>
+                <p class="text-sm text-gray-500 mb-3">
+                  <span class="text-blue-600 font-medium">{{ featured_article.author }}</span> · 
+                  {{ featured_article.published_date|date:"d M Y" }}
+                </p>
+                <p class="text-gray-600 leading-relaxed mb-4">{{ featured_article.content|truncatewords:40 }}</p>
+                <a href="{% url 'post_list' slug=featured_article.slug %}" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2 rounded transition-colors">
+                  Lire la suite
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sidebar Articles Récents (Droite - 1/3) -->
+          <div class="lg:col-span-1">
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+              <h4 class="text-lg font-bold text-gray-800 mb-4 pb-2 border-b border-gray-100">Articles Récents</h4>
+              
+              <!-- Articles visibles (4 premiers) -->
+              <div class="space-y-4">
+                {% for article in sidebar_articles|slice:":4" %}
+                <div class="flex gap-3 group cursor-pointer">
+                  <img src="{{ article.image.url }}" alt="{{ article.title }}" class="w-20 h-20 object-cover rounded-lg flex-shrink-0 group-hover:opacity-90 transition-opacity"/>
+                  <div class="flex-1 min-w-0">
+                    <h5 class="text-sm font-semibold text-gray-800 line-clamp-2 group-hover:text-blue-600 transition-colors">
+                      <a href="{% url 'post_list' slug=article.slug %}">{{ article.title }}</a>
+                    </h5>
+                    <p class="text-xs text-gray-500 mt-1">{{ article.published_date|date:"d M Y" }}</p>
+                    <p class="text-xs text-gray-600 mt-1 line-clamp-1">{{ article.content|truncatewords:8 }}</p>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+              
+              <!-- Articles cachés (à partir du 5ème) -->
+              <div id="more-articles" class="space-y-4 mt-4 hidden">
+                {% for article in sidebar_articles|slice:"4:" %}
+                <div class="flex gap-3 group cursor-pointer">
+                  <img src="{{ article.image.url }}" alt="{{ article.title }}" class="w-20 h-20 object-cover rounded-lg flex-shrink-0 group-hover:opacity-90 transition-opacity"/>
+                  <div class="flex-1 min-w-0">
+                    <h5 class="text-sm font-semibold text-gray-800 line-clamp-2 group-hover:text-blue-600 transition-colors">
+                      <a href="{% url 'post_list' slug=article.slug %}">{{ article.title }}</a>
+                    </h5>
+                    <p class="text-xs text-gray-500 mt-1">{{ article.published_date|date:"d M Y" }}</p>
+                    <p class="text-xs text-gray-600 mt-1 line-clamp-1">{{ article.content|truncatewords:8 }}</p>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+              
+              <!-- Lien voir plus -->
+              {% if sidebar_articles|length > 4 %}
+              <div class="mt-4 pt-3 border-t border-gray-100">
+                <button onclick="toggleMoreArticles()" id="voir-plus-btn" class="w-full flex items-center justify-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors">
+                  <span id="btn-text">Voir plus d'articles</span>
+                  <svg id="btn-icon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                  </svg>
+                </button>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Pagination -->
+        <div class="flex items-center justify-center gap-3 text-sm text-gray-600 mt-8 pt-4 border-t border-gray-100">
+          <a href="#" class="font-semibold text-gray-800 hover:text-blue-600">Page 1</a>
+          <span class="text-gray-300">|</span>
+          <a href="#" class="hover:text-blue-600">Page 2</a>
+          <span class="text-gray-300">|</span>
+          <a href="#" class="hover:text-blue-600">Page 3</a>
+          <span class="text-gray-400">&gt;&gt;</span>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="bg-white border-t border-gray-200 mt-auto">
+    <div class="max-w-7xl mx-auto px-6 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
+
+      <!-- Logo footer -->
+      <div class="flex items-center gap-2">
+        <div class="flex flex-col gap-0.5">
+          <span class="block w-5 h-0.5 bg-blue-600 rounded"></span>
+          <span class="block w-5 h-0.5 bg-blue-600 rounded"></span>
+          <span class="block w-3 h-0.5 bg-blue-600 rounded"></span>
+        </div>
+        <span class="text-blue-600 font-bold text-sm tracking-wide uppercase">Mon Blog</span>
+      </div>
+
+      <!-- Copyright -->
+      <p class="text-xs text-gray-400">&copy; 2024 Mon Blog. Tous droits réservés.</p>
+
+      <!-- Réseaux sociaux -->
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-gray-500 mr-1">Suivez-nous :</span>
+
+        <!-- Facebook -->
+        <a href="#" class="w-8 h-8 rounded bg-blue-700 hover:bg-blue-800 flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4 text-white fill-current" viewBox="0 0 24 24">
+            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+          </svg>
+        </a>
+
+        <!-- Twitter / X -->
+        <a href="#" class="w-8 h-8 rounded bg-sky-500 hover:bg-sky-600 flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4 text-white fill-current" viewBox="0 0 24 24">
+            <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53A4.48 4.48 0 0 0 22.43.36a9 9 0 0 1-2.88 1.1A4.52 4.52 0 0 0 16.11 0c-2.5 0-4.52 2.02-4.52 4.52 0 .35.04.7.11 1.03C7.69 5.37 4.07 3.58 1.64.9a4.52 4.52 0 0 0-.61 2.27c0 1.57.8 2.95 2.01 3.76a4.49 4.49 0 0 1-2.05-.57v.06c0 2.19 1.56 4.02 3.63 4.43a4.56 4.56 0 0 1-2.04.08c.57 1.79 2.24 3.09 4.21 3.13A9.06 9.06 0 0 1 0 19.54a12.8 12.8 0 0 0 6.92 2.03c8.3 0 12.85-6.88 12.85-12.85 0-.2 0-.39-.01-.58A9.18 9.18 0 0 0 23 3z"/>
+          </svg>
+        </a>
+
+        <!-- Instagram -->
+        <a href="#" class="w-8 h-8 rounded bg-pink-500 hover:bg-pink-600 flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4 text-white fill-current" viewBox="0 0 24 24">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+          </svg>
+        </a>
+
+        <!-- WhatsApp -->
+        <a href="#" class="w-8 h-8 rounded bg-green-500 hover:bg-green-600 flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4 text-white fill-current" viewBox="0 0 24 24">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/>
+          </svg>
+        </a>
+      </div>
+
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+    function toggleMoreArticles() {
+      const moreArticles = document.getElementById('more-articles');
+      const btnText = document.getElementById('btn-text');
+      const btnIcon = document.getElementById('btn-icon');
+      
+      if (moreArticles.classList.contains('hidden')) {
+        moreArticles.classList.remove('hidden');
+        btnText.textContent = 'Voir moins';
+        btnIcon.classList.add('rotate-180');
+      } else {
+        moreArticles.classList.add('hidden');
+        btnText.textContent = 'Voir plus d\'articles';
+        btnIcon.classList.remove('rotate-180');
+      }
+    }
+  </script>
+</body>
+</html>
